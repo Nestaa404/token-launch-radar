@@ -3,16 +3,67 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Token Radar: pre-token protocols ranked by implied value from a sealed DefiLlama snapshot, with a farm plan for each protocol.">
-<title>Token Radar: pre-token protocols ranked by implied value</title>
+<title>Launch Radar v2: fitted value model, held-out twice</title>
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
-<a class="skip" href="#board">Skip to the board</a>
-<main id="board" tabindex="-1" aria-busy="true">
-<noscript><p class="loading">Token Radar needs JavaScript: the board is rendered locally from the snapshot data bundled with this page.</p></noscript>
-<p class="loading">Loading the board from the bundled snapshot data…</p>
+<header class="top">
+  <div class="eyebrow">make.fun · token-radar-01 · pre-token launch radar</div>
+  <h1>Launch Radar <span class="v2">v2</span></h1>
+  <p class="lede" id="lede">Loading the fitted board…</p>
+  <div class="formula" id="formula" aria-label="Value model formula"></div>
+  <div class="strip" id="strip" aria-label="Integrity strip"></div>
+</header>
+
+<section class="panels" id="validation" aria-label="Model validation"></section>
+
+<section class="controls" id="controls" aria-label="Board controls">
+  <label>Search <input id="q" type="search" placeholder="protocol, slug, chain…"></label>
+  <label>Category <select id="cat"></select></label>
+  <label>Chain <select id="chain"></select></label>
+  <label>Verdict <select id="verdict">
+    <option value="">All verdicts</option>
+    <option>Farm first</option>
+    <option>Worth farming</option>
+    <option>Speculative</option>
+    <option>Skip for now</option>
+  </select></label>
+  <label class="check"><input id="watchonly" type="checkbox"> Watchlist only (40)</label>
+  <label>Sort <select id="sort">
+    <option value="rank">Implied value (rank)</option>
+    <option value="tvl">TVL</option>
+    <option value="low">Implied low end</option>
+    <option value="change">7-day change</option>
+    <option value="age">Age since listing</option>
+    <option value="gas">Qualifying gas (cheapest)</option>
+  </select></label>
+  <button id="reset" type="button">Reset</button>
+  <span class="count" id="count" role="status"></span>
+</section>
+
+<main>
+  <section id="boardwrap" aria-label="Ranked board">
+    <table class="board" id="board">
+      <thead><tr>
+        <th class="num">Rank</th><th>Protocol</th><th>Category</th>
+        <th class="num">TVL</th><th class="num">7d</th><th class="num">Age</th>
+        <th>Implied value · 80% held-out range</th><th class="num">Low end</th>
+        <th>Verdict</th><th class="num">Farm gas</th>
+      </tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p class="hint">Select any row for its model breakdown, peer record, costed verdict and seven-step farm plan. “Records no token” is DefiLlama’s record in the sealed snapshot, not proof a protocol has none.</p>
+  </section>
+
+  <section id="detail" aria-label="Protocol detail" hidden></section>
+
+  <section class="peers" id="peers" aria-label="Launched peers and category effects"></section>
 </main>
+
+<footer>
+  <p><strong>How to read this board.</strong> Implied value is this entry’s claim for what a launch would be worth if the protocol’s snapshot record stayed as it is; it does not predict whether or when a token is issued, and it is never a price. The range on each row is the model’s earned uncertainty: the 80th percentile of its held-out log errors, applied both ways. Verdicts compare the cost of qualifying against that range and the peer record only — no airdrop allocation share is known for any protocol, so no verdict promises a return. Farm-plan fee levels, capital tiers and hold windows are labelled planning assumptions, not value terms.</p>
+  <p id="source-note"></p>
+</footer>
 <script src="../data.js"></script>
 <script src="app.js"></script>
 </body>
