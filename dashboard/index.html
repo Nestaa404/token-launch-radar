@@ -1,103 +1,21 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Launch Radar v3 — token launch radar ranked by expected value</title>
+<title>Token Launch Radar — 198 pre-token protocols ranked by expected value</title>
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
+<a class="skip" href="#board">Skip to the board</a>
 <header class="top">
-  <div class="brand">
-    <svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="none" stroke="currentColor" stroke-width="2" opacity=".45"/><circle cx="24" cy="24" r="13" fill="none" stroke="currentColor" stroke-width="2" opacity=".65"/><circle cx="24" cy="24" r="5" fill="none" stroke="currentColor" stroke-width="2"/><line x1="24" y1="24" x2="39" y2="10" stroke="currentColor" stroke-width="2.5"/><circle cx="35" cy="15" r="3" fill="currentColor"/><circle cx="15" cy="33" r="2.4" fill="currentColor" opacity=".8"/></svg>
-    <div>
-      <h1>Launch Radar <span class="vtag">v3</span></h1>
-      <p class="sub">Which pre-token protocol is worth farming next — ranked by <strong>expected value</strong>, not by size alone.</p>
-    </div>
+  <div>
+    <h1>Token Launch Radar</h1>
+    <p class="sub">radar-4 · snapshot <span id="asOf"></span> · 198 protocols that record no token, ranked by expected value = if-it-launches value × peers' token record</p>
   </div>
-  <div class="formula" aria-label="Ranking formula">
-    <div class="fline"><span class="flab">implied</span> = exp(a + b·ln TVL + effect<sub>cat</sub>)</div>
-    <div class="fline"><span class="flab">expected value</span> = implied × token-record rate<sub>cat</sub> <span class="fnote">(shrunk)</span></div>
-  </div>
+  <div class="topnote">Every figure below is recomputed from the sealed snapshot when this page loads — the model is refitted in your browser and checked against <code>board.json</code>.</div>
 </header>
-
-<section class="strip" id="integrity" aria-label="Integrity strip"></section>
-
-<section class="panel" id="validationPanel">
-  <div class="panel-head">
-    <h2>Model, fitted and held out twice</h2>
-    <span class="badge" id="fitBadge"></span>
-  </div>
-  <p class="lede" id="validationLede"></p>
-  <div class="vtable-wrap"><table class="vtable" id="validationTable"></table></div>
-  <div class="vnotes" id="validationNotes"></div>
-</section>
-
-<section class="controls" aria-label="Board controls">
-  <label class="ctl grow">Search
-    <input id="search" type="search" placeholder="Protocol name or slug…">
-  </label>
-  <label class="ctl">Category
-    <select id="categoryFilter"></select>
-  </label>
-  <label class="ctl">Verdict
-    <select id="verdictFilter">
-      <option value="">All verdicts</option>
-      <option>Farm first</option>
-      <option>Worth farming</option>
-      <option>Speculative</option>
-      <option>Skip for now</option>
-    </select>
-  </label>
-  <label class="ctl">Sort by
-    <select id="sortBy">
-      <option value="ev">Expected value</option>
-      <option value="implied">Model implied</option>
-      <option value="rate">Token-record rate</option>
-      <option value="tvl">TVL</option>
-    </select>
-  </label>
-  <label class="ctl check"><input id="watchOnly" type="checkbox"> Watchlist only</label>
-  <div class="count" id="rowCount"></div>
-</section>
-
-<main class="layout">
-  <section class="board-wrap">
-    <table class="board" id="boardTable">
-      <thead><tr>
-        <th class="num">#</th><th>Protocol</th><th>Category</th><th class="num">TVL</th>
-        <th class="num">Model implied</th><th>Token record</th><th class="num">Expected value</th>
-        <th class="num">80% interval</th><th>Verdict</th>
-      </tr></thead>
-      <tbody id="boardBody"></tbody>
-    </table>
-    <p class="empty" id="emptyState" hidden>No protocol matches these filters. Clear the search or widen the filters.</p>
-  </section>
-  <aside class="detail" id="detail" aria-label="Protocol detail"></aside>
-</main>
-
-<section class="panel method">
-  <h2>How to read this radar</h2>
-  <div class="cols">
-    <div>
-      <h3>What the numbers mean</h3>
-      <p><strong>Model implied</strong> is what the fitted peer model says a token from this protocol could be worth at launch scale: log market cap regressed on log TVL over the snapshot's launched peers, plus a shrunk category effect. <strong>Token record</strong> is how often protocols in the same category already record a token in this snapshot, shrunk toward the overall rate. <strong>Expected value</strong> multiplies the two, so a huge protocol in a category that rarely launches a token no longer outranks a slightly smaller one whose peers actually launch.</p>
-      <p>The <strong>80% interval</strong> comes from held-out prediction errors, not from a confidence formula: it is wide because launch values are genuinely hard to pin down, and the radar says so instead of printing a false-precision point estimate.</p>
-    </div>
-    <div>
-      <h3>What v3 changed</h3>
-      <p>v2 ranked by model implied alone and shrank category effects with k = 6. Held out, that shrinkage proved too aggressive for 128 peers: the category effect overfit. v3 shrinks with <strong>k = 20</strong> — the category effect stays in the model, pulled harder toward zero — and ranks the board by expected value, integrating the peers' token record into the ranking instead of merely displaying it. The validation table above is recomputed from the sealed snapshot on every run; an independent Python reproduction of the same two protocols gives the same figures (time-split 1.102 vs 1.119, five-fold 1.175 vs 1.344).</p>
-      <p><strong>Farm verdicts</strong> score expected value, the category record, scale, momentum as an activity signal, peer-evidence thickness and track record. Every verdict lists its points, and every farm plan carries labelled planning assumptions for gas, capital and hold time — assumptions, not quotes.</p>
-    </div>
-    <div>
-      <h3>Honest limits</h3>
-      <p>“Records no token” means the snapshot's <em>gecko_id</em> and <em>symbol</em> fields are both empty — a statement about this frozen record, not a guarantee that no token exists anywhere. The token-record rate is a cross-sectional record of a category, <strong>not a launch probability</strong> for any single protocol. The snapshot is frozen at its fetch date; TVL, categories and token status will have moved since. Nothing here is financial advice: farming costs real gas and real capital, points may never convert, and a token may never come.</p>
-    </div>
-  </div>
-</section>
-
-<footer class="foot" id="foot"></footer>
-
+<main id="app" aria-busy="true"></main>
 <script src="../data.js"></script>
 <script src="app.js"></script>
 </body>

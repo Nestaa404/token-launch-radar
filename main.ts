@@ -1,8 +1,8 @@
-// Launch Radar v3 — entry point.
+// Token Radar v4 entry point.
 //
 // Reads the sealed snapshot (default /input/snapshot.json, or
-// --input <file|dir>), fits the expected-value model in lib/model.ts,
-// and writes the run's outputs:
+// --input <file|dir>), fits the radar-4 model in lib/model.ts at run
+// time, and writes the run's outputs:
 //
 //   board.json    the ranked board (rows sorted by expected value)
 //   data.js       the dashboard's dataset, beside the page
@@ -52,7 +52,7 @@ function main(): number {
   const inputFile = inputArg.endsWith('.json') ? inputArg : join(inputArg, 'snapshot.json');
   if (!existsSync(inputFile)) {
     process.stderr.write(
-      `launch radar: no snapshot at ${inputFile} — pass --input <snapshot.json|directory> or mount the sealed /input\n`,
+      `token radar: no snapshot at ${inputFile} — pass --input <snapshot.json|directory> or mount the sealed /input\n`,
     );
     return 1;
   }
@@ -62,7 +62,7 @@ function main(): number {
   const { board, radar } = buildRadar(snapshot);
   const issue = boardIssue(board, snapshot);
   if (issue !== null) {
-    process.stderr.write(`launch radar: the model wrote a board the gate refuses: ${issue}\n`);
+    process.stderr.write(`token radar: the model wrote a board the gate refuses: ${issue}\n`);
     return 1;
   }
 
@@ -74,7 +74,7 @@ function main(): number {
   const shots = copyTree(join(here, 'screenshots'), join(out, 'screenshots'));
   if (shots.length !== 3) {
     process.stderr.write(
-      `launch radar: screenshots/ holds ${shots.length} image(s) — hand in 3: the board, a detail view and a filtered view\n`,
+      `token radar: screenshots/ holds ${shots.length} image(s) — hand in 3: the cover, a detail view and a filtered view\n`,
     );
     return 1;
   }
@@ -90,14 +90,17 @@ function main(): number {
     }),
   );
 
-  const v = radar.validation;
+  const v = radar.validation.value;
+  const o = radar.validation.odds.logit!;
   process.stdout.write(
-    `launch radar: ${snapshot.protocols.length} protocols, ${snapshot.watchlist.length} on the watchlist, ` +
-      `${board.length} rows ranked by expected value\n` +
-      `launch radar: held-out median |log error| v3 k=20 vs v2 k=6 — time-split ` +
-      `${v.time.v3k20!.median.toFixed(3)} vs ${v.time.v2k6!.median.toFixed(3)}, five-fold ` +
-      `${v.cv.v3k20!.median.toFixed(3)} vs ${v.cv.v2k6!.median.toFixed(3)}\n` +
-      `launch radar: wrote board.json, data.js, dashboard/ (${dashFiles.length} files), ` +
+    `token radar: ${snapshot.protocols.length} protocols, ${snapshot.watchlist.length} on the watchlist, ` +
+      `${board.length} rows ranked by expected value (checksum ${radar.totals.checksum})\n` +
+      `token radar: held-out median |log error| radar-4 vs v3 k=20 — time-split ` +
+      `${v.winner!.time.toFixed(4)} vs ${v.bench!.time.toFixed(4)}, five-fold ` +
+      `${v.winner!.cv11.toFixed(4)} vs ${v.bench!.cv11.toFixed(4)}, repeats ` +
+      `${v.winner!.repeats.toFixed(4)} vs ${v.bench!.repeats.toFixed(4)}\n` +
+      `token radar: odds logit on ${radar.ledger.oddsUniverse} screened — CV AUC ${o.cv11.auc.toFixed(3)}, Brier ${o.cv11.brier.toFixed(3)}\n` +
+      `token radar: wrote board.json, data.js, dashboard/ (${dashFiles.length} files), ` +
       `screenshots/ (${shots.length} images) and dossier.json under ${out}\n`,
   );
   return 0;
